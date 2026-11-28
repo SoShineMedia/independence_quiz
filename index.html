@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Independence Quiz | House Scoreboard</title>
+<style>
+:root{--navy:#092b4c;--blue:#1677c8;--gold:#f4c542;--ink:#142235;--muted:#66758a;--paper:#f3f6fa;--line:#e4eaf1}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#082b4d,#125b91);color:#fff;padding:25px clamp(18px,4vw,56px) 30px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:340px;height:340px;border:48px solid rgba(255,255,255,.07);border-radius:50%;right:-65px;top:-190px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;position:relative;z-index:1}
+.eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#f9d96b}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.04;margin:12px 0 8px;letter-spacing:-.04em}
+.subtitle{color:#d7e8f7;margin:0;font-size:1rem}
+.flag{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:700;color:#eaf5ff}
+.flag span{width:10px;height:30px;border-radius:3px;background:#f5d34f}.flag span:nth-child(2){background:#fff}.flag span:nth-child(3){background:#f5d34f}
+main{max-width:1400px;margin:auto;padding:26px clamp(14px,3vw,38px) 48px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.round{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem;font-weight:650}
+input,button{font:inherit}input[type=text]{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;color:var(--ink);min-width:180px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(.96);transform:translateY(-1px)}button:focus-visible,input:focus-visible{outline:3px solid #85c7ff;outline-offset:2px}
+.btn-light{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn-dark{background:var(--navy);color:#fff}.btn-gold{background:var(--gold);color:#17283b}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.house{--house:#777;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 5px 18px rgba(20,40,65,.055);min-width:0}
+.house.red{--house:#d93645}.house.blue{--house:#2378d1}.house.green{--house:#218b54}.house.yellow{--house:#e3b51c}
+.house-top{height:9px;background:var(--house)}
+.house-body{padding:20px}
+.house-name{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:850}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--house);box-shadow:0 0 0 4px color-mix(in srgb,var(--house) 14%,white)}
+.score{font-size:clamp(3.2rem,6vw,5.2rem);font-weight:900;letter-spacing:-.07em;line-height:1;margin:23px 0 5px;font-variant-numeric:tabular-nums}
+.score-label{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.place{margin-top:17px;color:var(--muted);font-size:.85rem;font-weight:700}
+.controls{display:flex;gap:8px;margin-top:20px}
+.controls button{flex:1;padding:11px 8px;font-size:1rem}
+.minus{background:#f0f3f7;color:#42536a}.plus{background:var(--house);color:#fff}
+.custom{display:flex;gap:7px;margin-top:10px}
+.custom input{width:0;min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:9px}
+.custom button{background:#eaf0f7;color:var(--navy);padding:8px 12px}
+.leaderboard{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 5px 18px rgba(20,40,65,.04)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0}.live{display:flex;align-items:center;gap:7px;color:#24824f;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.live:before{content:"";width:8px;height:8px;background:#2ca765;border-radius:50%;box-shadow:0 0 0 4px #e6f5ec}
+.ranks{display:grid;gap:11px}
+.rank{display:grid;grid-template-columns:32px 90px 1fr 65px;align-items:center;gap:12px;font-size:.9rem}
+.rank-number{font-weight:850;color:#8492a4}.rank-name{font-weight:800}.track{height:12px;background:#edf1f5;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:var(--house);border-radius:20px;transition:width .35s}.rank-score{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.footer{margin-top:22px;text-align:center;color:#8190a2;font-size:.78rem}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.house-body{padding:17px}.score{margin:15px 0 4px}.rank{grid-template-columns:24px 72px 1fr 48px;gap:8px}.rank-name{font-size:.82rem}.toolbar{align-items:flex-start}.round{width:100%;justify-content:space-between}.round input{flex:1;min-width:0}}
+@media print{body{background:#fff}.toolbar,.controls,.custom,.footer{display:none!important}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}.house,.leaderboard{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topline"><div class="eyebrow">School House Challenge</div><div class="flag" aria-label="Barbados colours"><span></span><span></span><span></span><small>BARBADOS</small></div></div>
+ <h1>Independence Quiz</h1>
+ <p class="subtitle">House Scoreboard · Let the friendly competition begin!</p>
+</header>
+<main>
+ <div class="toolbar">
+  <label class="round">ROUND / CATEGORY <input id="roundName" type="text" value="Overall Scores" aria-label="Round or category name"></label>
+  <div class="actions"><button class="btn-light" id="undoBtn" title="Undo the last score change">↶ Undo</button><button class="btn-light" id="printBtn">Print scoreboard</button><button class="btn-dark" id="resetBtn">Reset scores</button></div>
+ </div>
+ <section class="grid" id="houses" aria-label="House scores">
+  <article class="house red" data-house="Red"><div class="house-top"></div><div class="house-body"><div class="house-name"><span class="dot"></span>Red House</div><div class="score" id="score-Red">0</div><div class="score-label">Points</div><div class="place" id="place-Red">Ready to compete</div><div class="controls"><button class="minus" data-delta="-1" aria-label="Remove one point from Red House">− 1</button><button class="plus" data-delta="1" aria-label="Add one point to Red House">+ 1</button><button class="plus" data-delta="5" aria-label="Add five points to Red House">+ 5</button></div><div class="custom"><input type="number" min="1" step="1" placeholder="Other points" aria-label="Custom points for Red House"><button data-custom="Red">Add</button></div></div></article>
+  <article class="house blue" data-house="Blue"><div class="house-top"></div><div class="house-body"><div class="house-name"><span class="dot"></span>Blue House</div><div class="score" id="score-Blue">0</div><div class="score-label">Points</div><div class="place" id="place-Blue">Ready to compete</div><div class="controls"><button class="minus" data-delta="-1" aria-label="Remove one point from Blue House">− 1</button><button class="plus" data-delta="1" aria-label="Add one point to Blue House">+ 1</button><button class="plus" data-delta="5" aria-label="Add five points to Blue House">+ 5</button></div><div class="custom"><input type="number" min="1" step="1" placeholder="Other points" aria-label="Custom points for Blue House"><button data-custom="Blue">Add</button></div></div></article>
+  <article class="house green" data-house="Green"><div class="house-top"></div><div class="house-body"><div class="house-name"><span class="dot"></span>Green House</div><div class="score" id="score-Green">0</div><div class="score-label">Points</div><div class="place" id="place-Green">Ready to compete</div><div class="controls"><button class="minus" data-delta="-1" aria-label="Remove one point from Green House">− 1</button><button class="plus" data-delta="1" aria-label="Add one point to Green House">+ 1</button><button class="plus" data-delta="5" aria-label="Add five points to Green House">+ 5</button></div><div class="custom"><input type="number" min="1" step="1" placeholder="Other points" aria-label="Custom points for Green House"><button data-custom="Green">Add</button></div></div></article>
+  <article class="house yellow" data-house="Yellow"><div class="house-top"></div><div class="house-body"><div class="house-name"><span class="dot"></span>Yellow House</div><div class="score" id="score-Yellow">0</div><div class="score-label">Points</div><div class="place" id="place-Yellow">Ready to compete</div><div class="controls"><button class="minus" data-delta="-1" aria-label="Remove one point from Yellow House">− 1</button><button class="plus" data-delta="1" aria-label="Add one point to Yellow House">+ 1</button><button class="plus" data-delta="5" aria-label="Add five points to Yellow House">+ 5</button></div><div class="custom"><input type="number" min="1" step="1" placeholder="Other points" aria-label="Custom points for Yellow House"><button data-custom="Yellow">Add</button></div></div></article>
+ </section>
+ <section class="leaderboard">
+  <div class="section-head"><h2>Live leaderboard</h2><span class="live">Scores update live</span></div>
+  <div class="ranks" id="ranks" aria-live="polite"></div>
+ </section>
+ <div class="footer">Celebrating independence, knowledge and house spirit.</div>
+</main>
+<script>
+const names=['Red','Blue','Green','Yellow'];
+let scores={Red:0,Blue:0,Green:0,Yellow:0}, history=[];
+const $=id=>document.getElementById(id);
+function change(house,delta){
+ const next=Math.max(0,scores[house]+delta);
+ if(next===scores[house])return;
+ history.push({...scores}); scores[house]=next; render();
+}
+function render(){
+ names.forEach(h=>{$('score-'+h).textContent=scores[h].toLocaleString();});
+ const sorted=[...names].sort((a,b)=>scores[b]-scores[a]);
+ const max=Math.max(1,...Object.values(scores));
+ $('ranks').innerHTML=sorted.map((h,i)=>`<div class="rank" style="--house:var(--${h.toLowerCase()})"><div class="rank-number">${scores[h]===scores[sorted[0]]&&scores[h]===scores[sorted[1]]&&scores[h]===scores[sorted[2]]&&scores[h]===scores[sorted[3]]?'—':i+1+'.'}</div><div class="rank-name">${h} House</div><div class="track"><div class="fill" style="width:${scores[h]/max*100}%;background:${({Red:'#d93645',Blue:'#2378d1',Green:'#218b54',Yellow:'#e3b51c'})[h]}"></div></div><div class="rank-score">${scores[h]}</div></div>`).join('');
+ names.forEach(h=>{
+  const tied=names.filter(n=>scores[n]===scores[h]).length>1;
+  const rank=sorted.indexOf(h)+1;
+  $('place-'+h).textContent=Object.values(scores).every(v=>v===0)?'Ready to compete':tied?'Currently tied':rank===1?'Leading the quiz':`Position ${rank}`;
+ });
+ $('undoBtn').disabled=history.length===0;
+ $('undoBtn').style.opacity=history.length===0?'.45':'1';
+}
+document.querySelectorAll('.controls button').forEach(btn=>btn.addEventListener('click',()=>change(btn.closest('.house').dataset.house,Number(btn.dataset.delta))));
+document.querySelectorAll('[data-custom]').forEach(btn=>btn.addEventListener('click',()=>{
+ const input=btn.parentElement.querySelector('input'),n=Number(input.value);
+ if(Number.isInteger(n)&&n>0){change(btn.dataset.custom,n);input.value='';}
+ else{input.focus();input.setCustomValidity('Enter a whole number greater than zero.');input.reportValidity();input.setCustomValidity('');}
+}));
+$('undoBtn').addEventListener('click',()=>{if(history.length){scores=history.pop();render();}});
+$('resetBtn').addEventListener('click',()=>{if(confirm('Reset all four house scores to zero?')){history.push({...scores});scores={Red:0,Blue:0,Green:0,Yellow:0};render();}});
+$('printBtn').addEventListener('click',()=>window.print());
+render();
+</script>
+</body>
+</html>
